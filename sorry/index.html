@@ -95,7 +95,7 @@ main{position:relative;z-index:1;height:100%}
     <span class="e-seal"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5s-7.4-4.5-9.1-9C1.7 8.3 3.8 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.2 0 5.3 3.3 4.1 6.5-1.7 4.5-9.1 9-9.1 9z" fill="#94661f" opacity=".75"/></svg></span>
   </button>
   <h1 id="t-intro" tabindex="-1">عندي كلام<br>ما قدرت أقوله اليوم</h1>
-  <p class="hint">المسي الختم</p>
+  <p class="hint">المسي الختم.. والأحلى مع الصوت</p>
 </div>
 </section>
 
@@ -434,6 +434,14 @@ document.addEventListener("visibilitychange", () => {
   if (!ac) return;
   try { quiet(document.hidden ? ac.suspend() : ac.resume()); } catch (e) {}
 });
+/* on iPhone, play like a video does, even when the ring switch is on silent */
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+/* browsers allow sound only after a touch: start it on the very first one, anywhere */
+const firstTouch = () => {
+  ["pointerup", "click", "keydown"].forEach(t => removeEventListener(t, firstTouch, true));
+  if (soundOn) startAudio();
+};
+["pointerup", "click", "keydown"].forEach(t => addEventListener(t, firstTouch, true));
 $("#snd").addEventListener("click", () => {
   soundOn = !soundOn;
   $("#snd").setAttribute("aria-pressed", String(soundOn));
